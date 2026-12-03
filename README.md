@@ -1,10 +1,7 @@
-
 Autonomous ArUco Treasure Hunt (ROS 2 Jazzy)
-
 Team Members
-
-* Amri Abdelouafi — 7708121
-* Mohamed Ahmed Mohamed Tawakol — 7952397
+Amri Abdelouafi — 7708121
+Mohamed Ahmed Mohamed Tawakol — 7952397
 
 Course: Experimental Robotics Laboratory (erl1)
 Program: M.Sc. in Robotics Engineering
@@ -12,14 +9,6 @@ University: University of Genoa (UniGe)
 
 ROS Distribution: ROS 2 Jazzy
 Platforms: Gazebo Simulation & Physical Husarion ROSbot 3
-
-$s = \frac{1}{4}\sum_{i=1}^{4} l_i$
-
-$$
-s = \frac{1}{4}\sum_{i=1}^{4} l_i
-$$
-
-⸻
 
 Project Overview
 
@@ -31,35 +20,25 @@ After reaching a marker, the robot executes the corresponding navigation instruc
 
 The system provides:
 
-* Real-time ArUco marker detection.
-* Marker selection based on apparent pixel size.
-* Image-based horizontal alignment.
-* Distance control based on apparent marker size.
-* Odometry-based closed-loop rotation.
-* Annotated camera images published on /marker_image.
-* Mission status messages published on /treasure_hunt/status.
-
-⸻
-
+Real-time ArUco marker detection.
+Marker selection based on apparent pixel size.
+Image-based horizontal alignment.
+Distance control based on apparent marker size.
+Odometry-based closed-loop rotation.
+Annotated camera images published on /marker_image.
+Mission status messages published on /treasure_hunt/status.
 Demonstration Videos
-
 Gazebo Simulation
-
-Simulation Demonstration:
-
 <!-- Insert Gazebo simulation video here -->
 
 Video: PLACEHOLDER_GAZEBO_VIDEO
 
 Physical Husarion ROSbot 3
 
-Real Robot Demonstration:
 
-<!-- Insert physical robot video here -->
+
 
 Video: PLACEHOLDER_REAL_ROBOT_VIDEO
-
-⸻
 
 System Architecture
 
@@ -69,28 +48,28 @@ The TreasureHuntNode (treasure_hunt_node.py) is organized into four main functio
 
 The perception module receives camera images and camera intrinsic parameters through ROS 2 subscriptions.
 
-* Subscribes to the camera image topic (image_topic).
-* Subscribes to camera intrinsic parameters (camera_info_topic).
-* Converts ROS Image messages into OpenCV frames using cv_bridge.
-* Converts RGB/BGR images into grayscale for marker detection.
-* Detects markers using OpenCV’s DICT_ARUCO_ORIGINAL dictionary.
-* Extracts the ID and four corner coordinates of each detected marker.
+Subscribes to the camera image topic (image_topic).
+Subscribes to camera intrinsic parameters (camera_info_topic).
+Converts ROS Image messages into OpenCV frames using cv_bridge.
+Converts RGB/BGR images into grayscale for marker detection.
+Detects markers using OpenCV's DICT_ARUCO_ORIGINAL dictionary.
+Extracts the ID and four corner coordinates of each detected marker.
 
 For every detected marker, the system calculates:
 
-* The horizontal pixel coordinate of its center, u.
-* The vertical pixel coordinate of its center, v.
-* Its average apparent side length, s, in pixels.
+The horizontal pixel coordinate of its center, $u$.
+The vertical pixel coordinate of its center, $v$.
+Its average apparent side length, $s$, in pixels.
 
 The average side length is calculated from the four detected edges:
 
-s = $$frac{1}{4}$$sum_{i=1}^{4} l_i
+$$s = \frac{1}{4}\sum_{i=1}^{4} l_i$$
 
-where l_i represents the pixel length of each marker edge.
+where $l_i$ represents the pixel length of each marker edge.
 
-The camera focal length f_x is obtained from the CameraInfo message. It is used to scale the target marker size when the corresponding parameter is enabled:
+The camera focal length $f_x$ is obtained from the CameraInfo message. It is used to scale the target marker size when the corresponding parameter is enabled:
 
-s_d = s_{d,\mathrm{sim}} \cdot \frac{f_x}{f_{\mathrm{sim}}}
+$$s_d = s_{d,\mathrm{sim}} \cdot \frac{f_x}{f_{\mathrm{sim}}}$$
 
 This allows the target apparent marker size to be adjusted according to the camera focal length.
 
@@ -108,38 +87,38 @@ Two errors are calculated:
 
 Horizontal centering error:
 
-e_u = u - u_c
+$$e_u = u - u_c$$
 
 where:
 
-* u is the detected marker center.
-* u_c is the image center.
+$u$ is the detected marker center.
+$u_c$ is the image center.
 
 Marker size error:
 
-e_s = s_d - s
+$$e_s = s_d - s$$
 
 where:
 
-* s_d is the desired apparent marker size.
-* s is the current apparent marker size.
+$s_d$ is the desired apparent marker size.
+$s$ is the current apparent marker size.
 
 The proportional control laws are:
 
 Linear velocity:
 
-v = k_v \cdot e_s
+$$v = k_v \cdot e_s$$
 
 Angular velocity:
 
-\omega = -k_\omega \cdot e_u
+$$\omega = -k_\omega \cdot e_u$$
 
 The controller applies velocity limits to prevent excessive robot motion.
 
 The visual-servoing process consists of two stages:
 
-1. ALIGN: The robot rotates to bring the marker toward the horizontal center of the camera image.
-2. APPROACH: The robot moves forward while continuously correcting its heading until the marker reaches the target apparent size.
+ALIGN: The robot rotates to bring the marker toward the horizontal center of the camera image.
+APPROACH: The robot moves forward while continuously correcting its heading until the marker reaches the target apparent size.
 
 The robot stops when the marker is sufficiently close to the desired size.
 
@@ -147,37 +126,27 @@ The robot stops when the marker is sufficiently close to the desired size.
 
 After reaching a marker, the robot uses odometry to execute the required rotation.
 
-The node subscribes to the odometry topic (odom_topic) and extracts the robot’s current yaw angle from its orientation quaternion:
+The node subscribes to the odometry topic (odom_topic) and extracts the robot's current yaw angle from its orientation quaternion:
 
-\psi =
-\operatorname{atan2}
-\left(
-2(wz+xy),
-1-2(y^2+z^2)
-\right)
+$$\psi = \operatorname{atan2}\left(2(wz+xy),\ 1-2(y^2+z^2)\right)$$
 
 The desired heading is calculated by adding the required rotation to the current yaw:
 
-\psi_{\mathrm{target}} = \psi + \Delta\psi
+$$\psi_{\mathrm{target}} = \psi + \Delta\psi$$
 
-The angular error is normalized to the interval [-\pi,\pi]:
+The angular error is normalized to the interval $[-\pi, \pi]$:
 
-e_\psi =
-\operatorname{atan2}
-\left(
-\sin(\psi_{\mathrm{target}}-\psi),
-\cos(\psi_{\mathrm{target}}-\psi)
-\right)
+$$e_\psi = \operatorname{atan2}\left(\sin(\psi_{\mathrm{target}}-\psi),\ \cos(\psi_{\mathrm{target}}-\psi)\right)$$
 
 The controller calculates the angular velocity proportionally:
 
-\omega = k_{\mathrm{yaw}} \cdot e_\psi
+$$\omega = k_{\mathrm{yaw}} \cdot e_\psi$$
 
 The angular velocity is limited by the configured maximum angular speed.
 
 A timer executes the control loop at 20 Hz. The robot continues rotating until:
 
-|e_\psi| \leq \psi_{\mathrm{tolerance}}
+$$|e_\psi| \leq \psi_{\mathrm{tolerance}}$$
 
 Once the heading error is within the allowed tolerance, the robot stops and returns to the marker-search state.
 
@@ -200,16 +169,14 @@ Marker Navigation Rules
 When the robot reaches a marker, its ID determines the next action:
 
 Marker ID	Navigation Instruction	Rotation
-1	Turn right	-90^\circ
-2	Rotate 180 degrees	180^\circ
-3	Turn left	+90^\circ
-4	Treasure found — stop	0^\circ
+1	Turn right	−90°
+2	Rotate 180 degrees	180°
+3	Turn left	+90°
+4	Treasure found — stop	0°
 
 The IDs of completed markers are stored in the used_ids set. This prevents the robot from selecting markers it has already reached.
 
 The mission terminates when Marker 4 is reached.
-
-⸻
 
 Sim-to-Real Considerations
 
@@ -223,7 +190,7 @@ The following points are important when adapting the controller to the physical 
 
 Different cameras may have different focal lengths.
 
-The controller reads the horizontal focal length f_x from the CameraInfo topic and can scale the desired marker pixel size accordingly.
+The controller reads the horizontal focal length $f_x$ from the CameraInfo topic and can scale the desired marker pixel size accordingly.
 
 This is controlled by:
 
@@ -231,7 +198,7 @@ scale_target_with_focal_length: true
 
 The target size is calculated as:
 
-s_d = s_{d,\mathrm{sim}} \cdot \frac{f_x}{f_{\mathrm{sim}}}
+$$s_d = s_{d,\mathrm{sim}} \cdot \frac{f_x}{f_{\mathrm{sim}}}$$
 
 This helps maintain a more consistent stopping distance when using cameras with different focal lengths.
 
@@ -241,10 +208,10 @@ The physical ROSbot may respond differently from the simulated robot because of 
 
 The controller therefore exposes configurable parameters for:
 
-* Linear approach speed.
-* Forward search speed.
-* Maximum angular velocity.
-* Linear and angular control gains.
+Linear approach speed.
+Forward search speed.
+Maximum angular velocity.
+Linear and angular control gains.
 
 These parameters should be tuned for the physical platform to avoid stalling, overshooting, or unstable movement.
 
@@ -277,8 +244,6 @@ Mission Status	/treasure_hunt/status
 
 For the physical robot, these names may need to be changed to match its actual ROS 2 topic configuration.
 
-⸻
-
 Main Controller Parameters
 
 The controller exposes parameters that can be adjusted without modifying the source code.
@@ -299,50 +264,49 @@ yaw_tolerance_rad	0.04 rad	Rotation completion tolerance
 turn_timeout_sec	12 s	Maximum rotation duration
 forward_search_when_lost	true	Allows slow forward movement during search
 annotate_all_detections	true	Draws outlines and IDs on detected markers
-
-⸻
-
 How to Run
-
 1. Clone the Repository
-
+bash
 cd ~/ros2_ws/src
 git clone <YOUR_GITHUB_REPOSITORY_URL>
 
 Make sure the ROS 2 package is located inside the workspace source directory.
 
 2. Build the Package
-
+bash
 cd ~/ros2_ws
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install
 source install/setup.bash
-
 3. Run in Gazebo Simulation
 
 First, launch the Gazebo assignment environment.
 
 Make sure the Gazebo model path is configured:
 
+bash
 export GZ_SIM_RESOURCE_PATH="$HOME/ros2_ws/src/erl1/models:$HOME/ros2_ws/src/erl1"
 
 Launch the assignment world:
 
+bash
 ros2 launch erl1 spawn_assignment.launch.py
 
 In a second terminal, source the workspace:
 
+bash
 cd ~/ros2_ws
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 
 Run the ArUco Treasure Hunt controller:
 
+bash
 ros2 run erl1_aruco_treasure_hunt treasure_hunt --ros-args \
   -p image_topic:=/camera/image \
   -p camera_info_topic:=/camera/camera_info
 
-Note: The launch configuration used in this project bridges the Gazebo camera image to /camera/image. Therefore, the image topic is overridden from the controller’s default /camera/image_raw.
+Note: The launch configuration used in this project bridges the Gazebo camera image to /camera/image. Therefore, the image topic is overridden from the controller's default /camera/image_raw.
 
 4. Run on the Physical Husarion ROSbot 3
 
@@ -350,12 +314,14 @@ Build and source the package on the machine running the ROSbot controller.
 
 Before launching the node, verify the available topics:
 
+bash
 ros2 topic list
 
 Then configure the image, camera information, odometry, and velocity command topics to match the physical ROSbot.
 
 Example:
 
+bash
 ros2 run erl1_aruco_treasure_hunt treasure_hunt --ros-args \
   -p image_topic:=<ROSBOT_IMAGE_TOPIC> \
   -p camera_info_topic:=<ROSBOT_CAMERA_INFO_TOPIC> \
@@ -364,52 +330,45 @@ ros2 run erl1_aruco_treasure_hunt treasure_hunt --ros-args \
 
 Replace the placeholders with the actual topic names available on the robot.
 
-⸻
-
 Monitoring and Debugging
 
 The following commands can help monitor the system during execution.
 
 List active ROS 2 topics
 
+bash
 ros2 topic list
 
 Monitor robot velocity commands
 
+bash
 ros2 topic echo /cmd_vel
 
 Monitor mission status
 
+bash
 ros2 topic echo /treasure_hunt/status
 
 View the annotated camera image
 
+bash
 rqt_image_view
 
-Select:
-
-/marker_image
+Select: /marker_image
 
 Monitor odometry
 
+bash
 ros2 topic echo /odom
-
-⸻
-
 Technologies Used
-
-* ROS 2 Jazzy — Robot middleware and communication.
-* Python / rclpy — Controller implementation.
-* OpenCV — Image processing and ArUco marker detection.
-* cv_bridge — Conversion between ROS images and OpenCV images.
-* Gazebo — Robot simulation environment.
-* Husarion ROSbot 3 — Physical mobile robot platform.
-* Odometry — Closed-loop heading estimation and rotation control.
-
-⸻
-
+ROS 2 Jazzy — Robot middleware and communication.
+Python / rclpy — Controller implementation.
+OpenCV — Image processing and ArUco marker detection.
+cv_bridge — Conversion between ROS images and OpenCV images.
+Gazebo — Robot simulation environment.
+Husarion ROSbot 3 — Physical mobile robot platform.
+Odometry — Closed-loop heading estimation and rotation control.
 Repository Structure
-
 ros2_ws/
 └── src/
     ├── erl1/
@@ -428,9 +387,6 @@ ros2_ws/
             ├── package.xml
             ├── setup.cfg
             └── setup.py
-
-⸻
-
 Conclusion
 
 This project demonstrates the integration of computer vision, visual servoing, and odometry-based motion control in an autonomous mobile robot navigation task.
