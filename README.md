@@ -13,6 +13,12 @@ University: University of Genoa (UniGe)
 ROS Distribution: ROS 2 Jazzy
 Platforms: Gazebo Simulation & Physical Husarion ROSbot 3
 
+$s = \frac{1}{4}\sum_{i=1}^{4} l_i$
+
+$$
+s = \frac{1}{4}\sum_{i=1}^{4} l_i
+$$
+
 ⸻
 
 Project Overview
