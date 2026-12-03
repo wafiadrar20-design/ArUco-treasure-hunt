@@ -34,7 +34,12 @@ Gazebo Simulation
 Video: PLACEHOLDER_GAZEBO_VIDEO
 
 Physical Husarion ROSbot 3
-<img width="590" height="1280" alt="IMAGE 2026-11-02 22:40:43" src="https://github.com/user-attachments/assets/02c5dfd9-f437-4221-baf4-b0890d3dd80b" />
+
+
+https://github.com/user-attachments/assets/ffdce26a-7b45-43e8-9ff0-a73852f31619
+
+
+
 
 
 
