@@ -1,151 +1,436 @@
-# ROS 2 ArUco Treasure Hunt — Assignment 1
 
-This repository is a ROS 2 Python package for the ArUco Treasure Hunt assignment. It implements marker detection, image-based visual servoing, odometry-closed-loop turns, a used-marker list, annotated camera output, and a status topic.
+Autonomous ArUco Treasure Hunt (ROS 2 Jazzy)
 
-> **Important:** this is a complete implementation baseline, but it has not been run against your specific course Docker image or ROSbot in this environment. Before driving the physical robot, verify topic names and camera/turn directions in simulation at low speeds. The assignment slides do not specify the exact camera/odom topic names for every setup, so those are ROS parameters.
+Team Members
 
-## Assignment behavior
+* Amri Abdelouafi — 7708121
+* Mohamed Ahmed Mohamed Tawakol — 7952397
 
-- Uses `DICT_ARUCO_ORIGINAL` and assumes marker side length `0.20 m`.
-- Drives forward slowly while searching for an unused marker with ID 1–4.
-- Centers the marker in the image, then approaches until its apparent side reaches the configured target size.
-- ID 1: turn right 90°; ID 2: turn 180°; ID 3: turn left 90°; after each turn, search forward for the next unused marker.
-- ID 4: stop and report that the treasure was found.
-- Uses odometry yaw feedback for turns; it does **not** use a fixed-duration turn.
-- Publishes annotated images on `/marker_image` and status strings on `/treasure_hunt/status`.
+Course: Experimental Robotics Laboratory (erl1)
+Program: M.Sc. in Robotics Engineering
+University: University of Genoa (UniGe)
 
-## Package layout
+ROS Distribution: ROS 2 Jazzy
+Platforms: Gazebo Simulation & Physical Husarion ROSbot 3
 
-```text
-aruco_treasure_hunt/
-├── README.md
-└── erl1_aruco_treasure_hunt/
-    ├── package.xml
-    ├── setup.py
-    ├── setup.cfg
-    ├── config/treasure_hunt.yaml
-    ├── launch/treasure_hunt.launch.py
-    └── erl1_aruco_treasure_hunt/treasure_hunt_node.py
-```
+⸻
 
-## 1. Copy the package into your ROS 2 workspace
+Project Overview
 
-Run these commands **inside the terminal/container that has ROS 2 and the course dependencies installed**. If your course container already has a workspace, use its existing `src` directory instead of creating a second workspace.
+An autonomous mobile robot navigation and visual-servoing system implemented in ROS 2 Jazzy, using rclpy, OpenCV, and cv_bridge.
 
-```bash
-mkdir -p ~/ros2_ws/src
-cp -r /path/to/aruco_treasure_hunt/erl1_aruco_treasure_hunt ~/ros2_ws/src/
+The robot explores an environment containing four ArUco markers, detects markers from the DICT_ARUCO_ORIGINAL dictionary (IDs 1 through 4), and approaches them using Image-Based Visual Servoing (IBVS).
+
+After reaching a marker, the robot executes the corresponding navigation instruction using closed-loop odometry-based rotation. The mission continues until the robot reaches Marker 4, which represents the final treasure location.
+
+The system provides:
+
+* Real-time ArUco marker detection.
+* Marker selection based on apparent pixel size.
+* Image-based horizontal alignment.
+* Distance control based on apparent marker size.
+* Odometry-based closed-loop rotation.
+* Annotated camera images published on /marker_image.
+* Mission status messages published on /treasure_hunt/status.
+
+⸻
+
+Demonstration Videos
+
+Gazebo Simulation
+
+Simulation Demonstration:
+
+<!-- Insert Gazebo simulation video here -->
+
+Video: PLACEHOLDER_GAZEBO_VIDEO
+
+Physical Husarion ROSbot 3
+
+Real Robot Demonstration:
+
+<!-- Insert physical robot video here -->
+
+Video: PLACEHOLDER_REAL_ROBOT_VIDEO
+
+⸻
+
+System Architecture
+
+The TreasureHuntNode (treasure_hunt_node.py) is organized into four main functional modules:
+
+1. ArUco Perception & Camera Processing
+
+The perception module receives camera images and camera intrinsic parameters through ROS 2 subscriptions.
+
+* Subscribes to the camera image topic (image_topic).
+* Subscribes to camera intrinsic parameters (camera_info_topic).
+* Converts ROS Image messages into OpenCV frames using cv_bridge.
+* Converts RGB/BGR images into grayscale for marker detection.
+* Detects markers using OpenCV’s DICT_ARUCO_ORIGINAL dictionary.
+* Extracts the ID and four corner coordinates of each detected marker.
+
+For every detected marker, the system calculates:
+
+* The horizontal pixel coordinate of its center, u.
+* The vertical pixel coordinate of its center, v.
+* Its average apparent side length, s, in pixels.
+
+The average side length is calculated from the four detected edges:
+
+s = \frac{1}{4}\sum_{i=1}^{4} l_i
+
+where l_i represents the pixel length of each marker edge.
+
+The camera focal length f_x is obtained from the CameraInfo message. It is used to scale the target marker size when the corresponding parameter is enabled:
+
+s_d = s_{d,\mathrm{sim}} \cdot \frac{f_x}{f_{\mathrm{sim}}}
+
+This allows the target apparent marker size to be adjusted according to the camera focal length.
+
+Detected markers can be annotated with green outlines and their corresponding IDs. The resulting image is published on:
+
+/marker_image
+
+2. Image-Based Visual Servoing (IBVS)
+
+The robot uses the detected marker position and apparent size to control its linear and angular velocities.
+
+The system selects the largest visible, unvisited marker among IDs 1, 2, 3, and 4. A larger apparent marker is generally closer to the camera.
+
+Two errors are calculated:
+
+Horizontal centering error:
+
+e_u = u - u_c
+
+where:
+
+* u is the detected marker center.
+* u_c is the image center.
+
+Marker size error:
+
+e_s = s_d - s
+
+where:
+
+* s_d is the desired apparent marker size.
+* s is the current apparent marker size.
+
+The proportional control laws are:
+
+Linear velocity:
+
+v = k_v \cdot e_s
+
+Angular velocity:
+
+\omega = -k_\omega \cdot e_u
+
+The controller applies velocity limits to prevent excessive robot motion.
+
+The visual-servoing process consists of two stages:
+
+1. ALIGN: The robot rotates to bring the marker toward the horizontal center of the camera image.
+2. APPROACH: The robot moves forward while continuously correcting its heading until the marker reaches the target apparent size.
+
+The robot stops when the marker is sufficiently close to the desired size.
+
+3. Closed-Loop Odometry Rotation
+
+After reaching a marker, the robot uses odometry to execute the required rotation.
+
+The node subscribes to the odometry topic (odom_topic) and extracts the robot’s current yaw angle from its orientation quaternion:
+
+\psi =
+\operatorname{atan2}
+\left(
+2(wz+xy),
+1-2(y^2+z^2)
+\right)
+
+The desired heading is calculated by adding the required rotation to the current yaw:
+
+\psi_{\mathrm{target}} = \psi + \Delta\psi
+
+The angular error is normalized to the interval [-\pi,\pi]:
+
+e_\psi =
+\operatorname{atan2}
+\left(
+\sin(\psi_{\mathrm{target}}-\psi),
+\cos(\psi_{\mathrm{target}}-\psi)
+\right)
+
+The controller calculates the angular velocity proportionally:
+
+\omega = k_{\mathrm{yaw}} \cdot e_\psi
+
+The angular velocity is limited by the configured maximum angular speed.
+
+A timer executes the control loop at 20 Hz. The robot continues rotating until:
+
+|e_\psi| \leq \psi_{\mathrm{tolerance}}
+
+Once the heading error is within the allowed tolerance, the robot stops and returns to the marker-search state.
+
+4. Treasure Hunt State Machine
+
+The mission is controlled by a finite state machine (FSM).
+
+The implementation uses the following states:
+
+State	Description
+SEARCH	Searches for a valid, unvisited ArUco marker.
+ALIGN	Aligns the selected marker with the camera image center.
+APPROACH	Moves toward the marker using its apparent pixel size.
+WAIT_ODOM	Waits for odometry data before calculating a rotation target.
+TURN	Executes a closed-loop rotation using odometry.
+DONE	Stops the robot after reaching Marker 4.
+
+Marker Navigation Rules
+
+When the robot reaches a marker, its ID determines the next action:
+
+Marker ID	Navigation Instruction	Rotation
+1	Turn right	-90^\circ
+2	Rotate 180 degrees	180^\circ
+3	Turn left	+90^\circ
+4	Treasure found — stop	0^\circ
+
+The IDs of completed markers are stored in the used_ids set. This prevents the robot from selecting markers it has already reached.
+
+The mission terminates when Marker 4 is reached.
+
+⸻
+
+Sim-to-Real Considerations
+
+The project is designed to operate in both Gazebo simulation and on the physical Husarion ROSbot 3.
+
+Moving from simulation to a physical robot requires attention to differences in camera calibration, sensor topics, motor response, and communication.
+
+The following points are important when adapting the controller to the physical platform.
+
+1. Camera Intrinsics and Target Scaling
+
+Different cameras may have different focal lengths.
+
+The controller reads the horizontal focal length f_x from the CameraInfo topic and can scale the desired marker pixel size accordingly.
+
+This is controlled by:
+
+scale_target_with_focal_length: true
+
+The target size is calculated as:
+
+s_d = s_{d,\mathrm{sim}} \cdot \frac{f_x}{f_{\mathrm{sim}}}
+
+This helps maintain a more consistent stopping distance when using cameras with different focal lengths.
+
+2. Motor Response and Velocity Limits
+
+The physical ROSbot may respond differently from the simulated robot because of motor characteristics, wheel-ground friction, and mechanical constraints.
+
+The controller therefore exposes configurable parameters for:
+
+* Linear approach speed.
+* Forward search speed.
+* Maximum angular velocity.
+* Linear and angular control gains.
+
+These parameters should be tuned for the physical platform to avoid stalling, overshooting, or unstable movement.
+
+3. Camera Image and Marker Detection
+
+Camera resolution, lighting conditions, image noise, and marker visibility can affect detection accuracy.
+
+The controller uses configurable pixel tolerances:
+
+pixel_tolerance: 18.0
+marker_size_tolerance_px: 10.0
+
+These values determine when the marker is considered sufficiently centered and when the robot is considered close enough to it.
+
+4. ROS 2 Topics and Communication
+
+The controller uses configurable topic names for camera images, camera information, odometry, and velocity commands.
+
+The topic names must match the topics provided by the simulation or physical ROSbot.
+
+The default configuration used by the controller is:
+
+Data	Default Topic
+Camera Image	/camera/image_raw
+Camera Information	/camera/camera_info
+Odometry	/odom
+Velocity Commands	/cmd_vel
+Annotated Image	/marker_image
+Mission Status	/treasure_hunt/status
+
+For the physical robot, these names may need to be changed to match its actual ROS 2 topic configuration.
+
+⸻
+
+Main Controller Parameters
+
+The controller exposes parameters that can be adjusted without modifying the source code.
+
+Parameter	Default Value	Purpose
+marker_size_m	0.20 m	Physical ArUco marker size
+target_marker_side_px	166 px	Desired apparent marker size
+sim_reference_fx_px	320 px	Reference camera focal length
+scale_target_with_focal_length	true	Enables focal-length target scaling
+linear_speed	0.10 m/s	Maximum approach speed
+search_speed	0.08 m/s	Forward search speed
+max_angular_speed	0.45 rad/s	Maximum angular velocity
+angular_gain	0.0025	Visual angular control gain
+linear_gain	0.0015	Visual linear control gain
+pixel_tolerance	18 px	Horizontal alignment tolerance
+marker_size_tolerance_px	10 px	Marker size stopping tolerance
+yaw_tolerance_rad	0.04 rad	Rotation completion tolerance
+turn_timeout_sec	12 s	Maximum rotation duration
+forward_search_when_lost	true	Allows slow forward movement during search
+annotate_all_detections	true	Draws outlines and IDs on detected markers
+
+⸻
+
+How to Run
+
+1. Clone the Repository
+
+cd ~/ros2_ws/src
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+
+Make sure the ROS 2 package is located inside the workspace source directory.
+
+2. Build the Package
+
 cd ~/ros2_ws
-```
-
-Replace `/path/to/aruco_treasure_hunt` with the directory where you extracted this project. If you copied the project into the container using a mounted folder, use that mounted path.
-
-## 2. Install dependencies and build
-
-For a ROS 2 Jazzy Ubuntu container:
-
-```bash
-sudo apt update
-sudo apt install -y ros-jazzy-cv-bridge python3-opencv python3-numpy
 source /opt/ros/jazzy/setup.bash
-cd ~/ros2_ws
-rosdep update
-rosdep install --from-paths src --ignore-src -r -y
 colcon build --symlink-install
 source install/setup.bash
-```
 
-If the course Docker image uses a different ROS 2 distribution, replace `jazzy` with that distribution. Do not install a second ROS distribution into an already configured course image.
+3. Run in Gazebo Simulation
 
-## 3. Start the assignment simulation
+First, launch the Gazebo assignment environment.
 
-In the terminal where the course's ROS/Gazebo environment is configured, start the course world as described in the assignment slides:
+Make sure the Gazebo model path is configured:
 
-```bash
-# Set this to the directory that contains the course's gazebo_models folder contents.
-export GZ_SIM_RESOURCE_PATH="$HOME/gazebo_models${GZ_SIM_RESOURCE_PATH:+:$GZ_SIM_RESOURCE_PATH}"
-ros2 launch erl1 assignment.launch.py
-```
+export GZ_SIM_RESOURCE_PATH="$HOME/ros2_ws/src/erl1/models:$HOME/ros2_ws/src/erl1"
 
-Keep the simulation running. In a second terminal **in the same container/environment**, source ROS and the workspace, then start this package:
+Launch the assignment world:
 
-```bash
+ros2 launch erl1 spawn_assignment.launch.py
+
+In a second terminal, source the workspace:
+
+cd ~/ros2_ws
 source /opt/ros/jazzy/setup.bash
-source ~/ros2_ws/install/setup.bash
-ros2 launch erl1_aruco_treasure_hunt treasure_hunt.launch.py
-```
+source install/setup.bash
 
-The course simulation launch is provided by the course repository/image; it is not included here because the uploaded assignment materials refer to `assignment.launch.py` and `assignment.sdf` but do not include those assets themselves.
+Run the ArUco Treasure Hunt controller:
 
-## 4. Check topic names before running
-
-Topic names differ across robot configurations. Check them in another terminal:
-
-```bash
-ros2 topic list
-ros2 topic info /camera/image_raw
-ros2 topic info /camera/camera_info
-ros2 topic info /odom
-ros2 topic info /cmd_vel
-```
-
-If your topic names differ, edit `config/treasure_hunt.yaml` or override parameters. For example:
-
-```bash
 ros2 run erl1_aruco_treasure_hunt treasure_hunt --ros-args \
-  -p image_topic:=/your/camera/image \
-  -p camera_info_topic:=/your/camera/camera_info \
-  -p odom_topic:=/your/odom \
-  -p cmd_vel_topic:=/your/cmd_vel
-```
+  -p image_topic:=/camera/image \
+  -p camera_info_topic:=/camera/camera_info
 
-The expected message types are `sensor_msgs/msg/Image`, `sensor_msgs/msg/CameraInfo`, `nav_msgs/msg/Odometry`, and `geometry_msgs/msg/Twist`.
+Note: The launch configuration used in this project bridges the Gazebo camera image to /camera/image. Therefore, the image topic is overridden from the controller’s default /camera/image_raw.
 
-## 5. Inspect the output
+4. Run on the Physical Husarion ROSbot 3
 
-```bash
+Build and source the package on the machine running the ROSbot controller.
+
+Before launching the node, verify the available topics:
+
+ros2 topic list
+
+Then configure the image, camera information, odometry, and velocity command topics to match the physical ROSbot.
+
+Example:
+
+ros2 run erl1_aruco_treasure_hunt treasure_hunt --ros-args \
+  -p image_topic:=<ROSBOT_IMAGE_TOPIC> \
+  -p camera_info_topic:=<ROSBOT_CAMERA_INFO_TOPIC> \
+  -p odom_topic:=<ROSBOT_ODOMETRY_TOPIC> \
+  -p cmd_vel_topic:=<ROSBOT_CMD_VEL_TOPIC>
+
+Replace the placeholders with the actual topic names available on the robot.
+
+⸻
+
+Monitoring and Debugging
+
+The following commands can help monitor the system during execution.
+
+List active ROS 2 topics
+
+ros2 topic list
+
+Monitor robot velocity commands
+
+ros2 topic echo /cmd_vel
+
+Monitor mission status
+
 ros2 topic echo /treasure_hunt/status
-ros2 topic hz /marker_image
-```
 
-Use `rqt_image_view` or another ROS image viewer to display `/marker_image`:
+View the annotated camera image
 
-```bash
-ros2 run rqt_image_view rqt_image_view
-```
+rqt_image_view
 
-Select `/marker_image` in the viewer.
+Select:
 
-## 6. Camera target calibration
+/marker_image
 
-The assignment gives a simulation target marker side of approximately `166 px`. The real-robot target is scaled as:
+Monitor odometry
 
-`target_px_real = 166 * fx_real / fx_sim`
+ros2 topic echo /odom
 
-The node reads `fx_real` from `CameraInfo.K[0]`; `sim_reference_fx_px` must be set to the simulation camera's measured focal length in pixels. The default `320.0` is only a starting value—check the simulation `/camera_info`. If you want to use the same pixel target on all cameras, set `scale_target_with_focal_length: false`.
+⸻
 
-The slides mention both “about 50 cm” and a target size of 166 px / about 75 cm in different parts. Confirm the expected stopping distance with the instructor or by checking the provided simulation. Marker pixel size is the controller's stopping criterion.
+Technologies Used
 
-## 7. Test safely
+* ROS 2 Jazzy — Robot middleware and communication.
+* Python / rclpy — Controller implementation.
+* OpenCV — Image processing and ArUco marker detection.
+* cv_bridge — Conversion between ROS images and OpenCV images.
+* Gazebo — Robot simulation environment.
+* Husarion ROSbot 3 — Physical mobile robot platform.
+* Odometry — Closed-loop heading estimation and rotation control.
 
-1. Run in simulation first and confirm the robot moves toward the marker.
-2. If the robot turns away from a marker during alignment, stop it and reverse the sign of `angular_gain` in the controller or fix the camera-axis convention.
-3. Confirm the odometry yaw sign matches `cmd_vel.angular.z`.
-4. Keep the initial linear and angular speeds low.
-5. Only run on the physical ROSbot after simulation and topic checks. Have an emergency stop available.
+⸻
 
-## State machine
+Repository Structure
 
-`SEARCH → ALIGN → APPROACH → TURN → SEARCH`; marker 4 transitions to `DONE`. If odometry has not arrived at the moment a marker is reached, the node waits in `WAIT_ODOM` before beginning the turn.
+ros2_ws/
+└── src/
+    ├── erl1/
+    │   ├── launch/
+    │   ├── models/
+    │   └── ...
+    │
+    └── aruco_treasure_hunt/
+        └── erl1_aruco_treasure_hunt/
+            ├── config/
+            │   └── treasure_hunt.yaml
+            ├── launch/
+            │   └── treasure_hunt.launch.py
+            ├── erl1_aruco_treasure_hunt/
+            │   └── treasure_hunt_node.py
+            ├── package.xml
+            ├── setup.cfg
+            └── setup.py
 
-## Limitations / items to verify in your Docker image
+⸻
 
-- The exact camera, camera-info, odometry, and velocity topic names.
-- `sim_reference_fx_px` from simulation camera info.
-- Whether the robot's camera image is oriented consistently with the assignment's visual-servoing sign convention.
-- The course image must include OpenCV's ArUco module (`cv2.aruco`). If importing `cv2.aruco` fails, install an OpenCV contrib build compatible with the image rather than mixing incompatible system and pip OpenCV packages.
-- This package controls motion directly. Do not run it simultaneously with another controller publishing conflicting velocity commands.
+Conclusion
 
-## Deliverables still needed for submission
+This project demonstrates the integration of computer vision, visual servoing, and odometry-based motion control in an autonomous mobile robot navigation task.
 
-The assignment asks for the ROS 2 package/repository, README, an architecture explanation, and demonstration videos in simulation and on the real ROSbot. The videos must be recorded from your actual working setup; they cannot be generated from the source files alone.
+By combining ArUco marker detection with Image-Based Visual Servoing, the robot can identify visual targets, align itself with them, and approach them using camera feedback.
+
+After reaching each marker, odometry-based closed-loop rotation allows the robot to execute the navigation instructions associated with the marker ID.
+
+The system combines perception, decision-making, and motion control within a ROS 2 architecture and demonstrates the transition from Gazebo simulation to a physical Husarion ROSbot 3 platform.
