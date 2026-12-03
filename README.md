@@ -78,7 +78,7 @@ For every detected marker, the system calculates:
 
 The average side length is calculated from the four detected edges:
 
-s = \frac{1}{4}\sum_{i=1}^{4} l_i
+s = $$frac{1}{4}$$sum_{i=1}^{4} l_i
 
 where l_i represents the pixel length of each marker edge.
 
