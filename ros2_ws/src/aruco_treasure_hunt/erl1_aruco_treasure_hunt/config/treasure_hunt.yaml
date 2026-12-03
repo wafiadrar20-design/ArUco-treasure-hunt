@@ -1,0 +1,28 @@
+aruco_treasure_hunt:
+  ros__parameters:
+    # Change these names to match the topics in your Gazebo/ROSbot container.
+    image_topic: /camera/image_raw
+    camera_info_topic: /camera/camera_info
+    odom_topic: /odom
+    cmd_vel_topic: /cmd_vel
+    marker_image_topic: /marker_image
+    status_topic: /treasure_hunt/status
+
+    marker_size_m: 0.20
+    target_marker_side_px: 166.0
+    # Approximate simulation camera fx; the real target is scaled by fx_real/fx_sim.
+    # Set this to the fx value from the simulation /camera_info for best consistency.
+    sim_reference_fx_px: 320.0
+    scale_target_with_focal_length: true
+
+    linear_speed: 0.10
+    search_speed: 0.08
+    max_angular_speed: 0.45
+    angular_gain: 0.0025
+    linear_gain: 0.0015
+    pixel_tolerance: 18.0
+    marker_size_tolerance_px: 10.0
+    yaw_tolerance_rad: 0.04
+    turn_timeout_sec: 12.0
+    forward_search_when_lost: true
+    annotate_all_detections: true
