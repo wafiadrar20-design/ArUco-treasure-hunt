@@ -31,17 +31,12 @@ Demonstration Videos
 Gazebo Simulation
 <!-- Insert Gazebo simulation video here -->
 
+
 Video: PLACEHOLDER_GAZEBO_VIDEO
 
 Physical Husarion ROSbot 3
 
-
-https://github.com/user-attachments/assets/ffdce26a-7b45-43e8-9ff0-a73852f31619
-
-
-
-
-
+  https://github.com/user-attachments/assets/ffdce26a-7b45-43e8-9ff0-a73852f31619
 
 Video: PLACEHOLDER_REAL_ROBOT_VIDEO
 
