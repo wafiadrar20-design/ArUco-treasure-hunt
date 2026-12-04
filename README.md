@@ -142,7 +142,7 @@ $$\psi_{\mathrm{target}} = \psi + \Delta\psi$$
 
 The angular error is normalized to the interval $[-\pi, \pi]$:
 
-$$e_\psi = \operatorname{atan2}\left(\sin(\psi_{\mathrm{target}}-\psi),\ \cos(\psi_{\mathrm{target}}-\psi)\right)$$
+  $$e_\psi = \operatorname{atan2}\left(\sin(\psi_{\mathrm{target}}-\psi),\ \cos(\psi_{\mathrm{target}}-\psi)\right)$$
 
 The controller calculates the angular velocity proportionally:
 
