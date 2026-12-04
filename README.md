@@ -30,6 +30,8 @@ Distance control based on apparent marker size.
 Odometry-based closed-loop rotation.
 Annotated camera images published on /marker_image.
 Mission status messages published on /treasure_hunt/status.
+
+
 Demonstration Videos
 Gazebo Simulation
 
@@ -38,13 +40,11 @@ Gazebo Simulation
 https://github.com/user-attachments/assets/1ab3df09-9f87-42d4-8ce0-e34db408984e
 
 
-Video: PLACEHOLDER_GAZEBO_VIDEO
 
 Physical Husarion ROSbot 3
 
   https://github.com/user-attachments/assets/ffdce26a-7b45-43e8-9ff0-a73852f31619
 
-Video: PLACEHOLDER_REAL_ROBOT_VIDEO
 
 System Architecture
 
