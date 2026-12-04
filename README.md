@@ -311,66 +311,31 @@ ros2 run erl1_aruco_treasure_hunt treasure_hunt --ros-args \
 
 Note: The launch configuration used in this project bridges the Gazebo camera image to /camera/image. Therefore, the image topic is overridden from the controller's default /camera/image_raw.
 
-4. Run on the Physical Husarion ROSbot 3
+3. Launch the Application on the Physical Husarion ROSbot 3
 
-Build and source the package on the machine running the ROSbot controller.
+Before running the application, make sure your laptop is connected to the laboratory Wi-Fi network and that the ROS 2 environment is configured to communicate with rosbot_3.
 
-Before launching the node, verify the available topics:
+Set the appropriate ROS domain and prepare the workspace by executing the following commands:
 
-bash
-ros2 topic list
+export ROS_DOMAIN_ID=13
+unset ROS_LOCALHOST_ONLY
+cd ~/Desktop/erl1
+source install/setup.bash
 
-Then configure the image, camera information, odometry, and velocity command topics to match the physical ROSbot.
+Once the environment is ready, start the treasure-hunting application using:
 
-Example:
+ros2 run erl1 treasure_hunt.py
 
-bash
-ros2 run erl1_aruco_treasure_hunt treasure_hunt --ros-args \
-  -p image_topic:=<ROSBOT_IMAGE_TOPIC> \
-  -p camera_info_topic:=<ROSBOT_CAMERA_INFO_TOPIC> \
-  -p odom_topic:=<ROSBOT_ODOMETRY_TOPIC> \
-  -p cmd_vel_topic:=<ROSBOT_CMD_VEL_TOPIC>
+4. Display the Detected Markers
 
-Replace the placeholders with the actual topic names available on the robot.
+To monitor the marker detection results, open another terminal window. If you are working with the physical ROSbot, ensure that the ROS domain is set to 13.
 
-Monitoring and Debugging
+Launch the ROS 2 image viewer with the following command to display the annotated camera feed:
 
-The following commands can help monitor the system during execution.
+ros2 run rqt_image_view rqt_image_view /marker_image
 
-List active ROS 2 topics
+This allows you to observe the camera output with the detected markers and their corresponding annotations in real time.
 
-bash
-ros2 topic list
-
-Monitor robot velocity commands
-
-bash
-ros2 topic echo /cmd_vel
-
-Monitor mission status
-
-bash
-ros2 topic echo /treasure_hunt/status
-
-View the annotated camera image
-
-bash
-rqt_image_view
-
-Select: /marker_image
-
-Monitor odometry
-
-bash
-ros2 topic echo /odom
-Technologies Used
-ROS 2 Jazzy — Robot middleware and communication.
-Python / rclpy — Controller implementation.
-OpenCV — Image processing and ArUco marker detection.
-cv_bridge — Conversion between ROS images and OpenCV images.
-Gazebo — Robot simulation environment.
-Husarion ROSbot 3 — Physical mobile robot platform.
-Odometry — Closed-loop heading estimation and rotation control.
 Repository Structure
 ros2_ws/
 └── src/
@@ -390,12 +355,4 @@ ros2_ws/
             ├── package.xml
             ├── setup.cfg
             └── setup.py
-Conclusion
 
-This project demonstrates the integration of computer vision, visual servoing, and odometry-based motion control in an autonomous mobile robot navigation task.
-
-By combining ArUco marker detection with Image-Based Visual Servoing, the robot can identify visual targets, align itself with them, and approach them using camera feedback.
-
-After reaching each marker, odometry-based closed-loop rotation allows the robot to execute the navigation instructions associated with the marker ID.
-
-The system combines perception, decision-making, and motion control within a ROS 2 architecture and demonstrates the transition from Gazebo simulation to a physical Husarion ROSbot 3 platform.
