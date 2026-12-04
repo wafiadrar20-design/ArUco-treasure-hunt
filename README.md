@@ -29,8 +29,8 @@ Annotated camera images published on /marker_image.
 Mission status messages published on /treasure_hunt/status.
 Demonstration Videos
 Gazebo Simulation
-<!-- Insert Gazebo simulation video here -->
 
+https://github.com/user-attachments/assets/476deba2-3035-44a8-9887-46b1a6707cdb
 
 Video: PLACEHOLDER_GAZEBO_VIDEO
 
