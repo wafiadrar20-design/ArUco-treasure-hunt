@@ -37,13 +37,13 @@ Gazebo Simulation
 
 
 
-https://github.com/user-attachments/assets/1ab3df09-9f87-42d4-8ce0-e34db408984e
+    https://github.com/user-attachments/assets/1ab3df09-9f87-42d4-8ce0-e34db408984e
 
 
 
 Physical Husarion ROSbot 3
 
-  https://github.com/user-attachments/assets/ffdce26a-7b45-43e8-9ff0-a73852f31619
+     https://github.com/user-attachments/assets/ffdce26a-7b45-43e8-9ff0-a73852f31619
 
 
 System Architecture
@@ -69,19 +69,19 @@ Its average apparent side length, $s$, in pixels.
 
 The average side length is calculated from the four detected edges:
 
-$$s = \frac{1}{4}\sum_{i=1}^{4} l_i$$
+    $$s = \frac{1}{4}\sum_{i=1}^{4} l_i$$
 
 where $l_i$ represents the pixel length of each marker edge.
 
 The camera focal length $f_x$ is obtained from the CameraInfo message. It is used to scale the target marker size when the corresponding parameter is enabled:
 
-$$s_d = s_{d,\mathrm{sim}} \cdot \frac{f_x}{f_{\mathrm{sim}}}$$
+    $$s_d = s_{d,\mathrm{sim}} \cdot \frac{f_x}{f_{\mathrm{sim}}}$$
 
 This allows the target apparent marker size to be adjusted according to the camera focal length.
 
 Detected markers can be annotated with green outlines and their corresponding IDs. The resulting image is published on:
 
-/marker_image
+    /marker_image
 
 2. Image-Based Visual Servoing (IBVS)
 
@@ -93,16 +93,16 @@ Two errors are calculated:
 
 Horizontal centering error:
 
-$$e_u = u - u_c$$
+    $$e_u = u - u_c$$
 
 where:
 
-$u$ is the detected marker center.
-$u_c$ is the image center.
+  $u$ is the detected marker center.
+  $u_c$ is the image center.
 
 Marker size error:
 
-$$e_s = s_d - s$$
+    $$e_s = s_d - s$$
 
 where:
 
@@ -113,11 +113,11 @@ The proportional control laws are:
 
 Linear velocity:
 
-$$v = k_v \cdot e_s$$
+    $$v = k_v \cdot e_s$$
 
 Angular velocity:
 
-$$\omega = -k_\omega \cdot e_u$$
+    $$\omega = -k_\omega \cdot e_u$$
 
 The controller applies velocity limits to prevent excessive robot motion.
 
@@ -128,33 +128,45 @@ APPROACH: The robot moves forward while continuously correcting its heading unti
 
 The robot stops when the marker is sufficiently close to the desired size.
 
+
 3. Closed-Loop Odometry Rotation
 
 After reaching a marker, the robot uses odometry to execute the required rotation.
 
 The node subscribes to the odometry topic (odom_topic) and extracts the robot's current yaw angle from its orientation quaternion:
 
-$$\psi = \operatorname{atan2}\left(2(wz+xy),\ 1-2(y^2+z^2)\right)$$
+
+    $$\psi = \operatorname{atan2}\left(2(wz+xy),\ 1-2(y^2+z^2)\right)$$
+
 
 The desired heading is calculated by adding the required rotation to the current yaw:
 
-$$\psi_{\mathrm{target}} = \psi + \Delta\psi$$
+    $$\psi_{\mathrm{target}} = \psi + \Delta\psi$$
+
 
 The angular error is normalized to the interval $[-\pi, \pi]$:
 
-  $$e_\psi = \operatorname{atan2}\left(\sin(\psi_{\mathrm{target}}-\psi),\ \cos(\psi_{\mathrm{target}}-\psi)\right)$$
+
+     $$e_\psi = \operatorname{atan2}\left(\sin(\psi_{\mathrm{target}}-\psi),\ \cos(\psi_{\mathrm{target}}-\psi)\right)$$
+
 
 The controller calculates the angular velocity proportionally:
 
-$$\omega = k_{\mathrm{yaw}} \cdot e_\psi$$
+   
+    $$\omega = k_{\mathrm{yaw}} \cdot e_\psi$$
+
 
 The angular velocity is limited by the configured maximum angular speed.
 
+
 A timer executes the control loop at 20 Hz. The robot continues rotating until:
 
-$$|e_\psi| \leq \psi_{\mathrm{tolerance}}$$
+  
+    $$|e_\psi| \leq \psi_{\mathrm{tolerance}}$$
+
 
 Once the heading error is within the allowed tolerance, the robot stops and returns to the marker-search state.
+
 
 4. Treasure Hunt State Machine
 
@@ -175,10 +187,11 @@ Marker Navigation Rules
 When the robot reaches a marker, its ID determines the next action:
 
 Marker ID	Navigation Instruction	Rotation
-1	Turn right	−90°
-2	Rotate 180 degrees	180°
-3	Turn left	+90°
-4	Treasure found — stop	0°
+       
+    1	Turn right	−90°
+    2	Rotate 180 degrees	180°
+    3	Turn left	+90°
+    4	Treasure found — stop	0°
 
 The IDs of completed markers are stored in the used_ids set. This prevents the robot from selecting markers it has already reached.
 
@@ -200,11 +213,11 @@ The controller reads the horizontal focal length $f_x$ from the CameraInfo topic
 
 This is controlled by:
 
-scale_target_with_focal_length: true
+    scale_target_with_focal_length: true
 
 The target size is calculated as:
 
-$$s_d = s_{d,\mathrm{sim}} \cdot \frac{f_x}{f_{\mathrm{sim}}}$$
+    $$s_d = s_{d,\mathrm{sim}} \cdot \frac{f_x}{f_{\mathrm{sim}}}$$
 
 This helps maintain a more consistent stopping distance when using cameras with different focal lengths.
 
@@ -270,49 +283,60 @@ yaw_tolerance_rad	0.04 rad	Rotation completion tolerance
 turn_timeout_sec	12 s	Maximum rotation duration
 forward_search_when_lost	true	Allows slow forward movement during search
 annotate_all_detections	true	Draws outlines and IDs on detected markers
+
 How to Run
+
 1. Clone the Repository
-bash
-cd ~/ros2_ws/src
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+
+       bash
+       cd ~/ros2_ws/src
+       git clone <YOUR_GITHUB_REPOSITORY_URL>
 
 Make sure the ROS 2 package is located inside the workspace source directory.
 
 2. Build the Package
-bash
-cd ~/ros2_ws
-source /opt/ros/jazzy/setup.bash
-colcon build --symlink-install
-source install/setup.bash
-3. Run in Gazebo Simulation
+
+       bash
+       cd ~/ros2_ws
+       source /opt/ros/jazzy/setup.bash
+       colcon build --symlink-install
+       source install/setup.bash
+
+4. Run in Gazebo Simulation
 
 First, launch the Gazebo assignment environment.
 
 Make sure the Gazebo model path is configured:
 
-bash
-export GZ_SIM_RESOURCE_PATH="$HOME/ros2_ws/src/erl1/models:$HOME/ros2_ws/src/erl1"
+    bash
+    export GZ_SIM_RESOURCE_PATH="$HOME/ros2_ws/src/erl1/models:$HOME/ros2_ws/src/erl1"
 
 Launch the assignment world:
 
-bash
-ros2 launch erl1 spawn_assignment.launch.py
+    bash
+    ros2 launch erl1 spawn_assignment.launch.py
 
 In a second terminal, source the workspace:
 
-bash
-cd ~/ros2_ws
-source /opt/ros/jazzy/setup.bash
-source install/setup.bash
+    bash
+    cd ~/ros2_ws
+    source /opt/ros/jazzy/setup.bash
+    source install/setup.bash
 
 Run the ArUco Treasure Hunt controller:
 
-bash
-ros2 run erl1_aruco_treasure_hunt treasure_hunt --ros-args \
-  -p image_topic:=/camera/image \
-  -p camera_info_topic:=/camera/camera_info
+    bash
+    ros2 run erl1_aruco_treasure_hunt treasure_hunt --ros-args \
+       -p image_topic:=/camera/image \
+       -p camera_info_topic:=/camera/camera_info
 
-Note: The launch configuration used in this project bridges the Gazebo camera image to /camera/image. Therefore, the image topic is overridden from the controller's default /camera/image_raw.
+Note: The launch configuration used in this project bridges the Gazebo camera image to 
+
+    /camera/image. 
+
+Therefore, the image topic is overridden from the controller's default 
+
+    /camera/image_raw.
 
 3. Launch the Application on the Physical Husarion ROSbot 3
 
@@ -320,14 +344,14 @@ Before running the application, make sure your laptop is connected to the labora
 
 Set the appropriate ROS domain and prepare the workspace by executing the following commands:
 
-export ROS_DOMAIN_ID=13
-unset ROS_LOCALHOST_ONLY
-cd ~/Desktop/erl1
-source install/setup.bash
+    export ROS_DOMAIN_ID=13
+    unset ROS_LOCALHOST_ONLY
+    cd ~/Desktop/erl1
+    source install/setup.bash
 
 Once the environment is ready, start the treasure-hunting application using:
 
-ros2 run erl1 treasure_hunt.py
+    ros2 run erl1 treasure_hunt.py
 
 4. Display the Detected Markers
 
@@ -335,13 +359,16 @@ To monitor the marker detection results, open another terminal window. If you ar
 
 Launch the ROS 2 image viewer with the following command to display the annotated camera feed:
 
-ros2 run rqt_image_view rqt_image_view /marker_image
+    
+    ros2 run rqt_image_view rqt_image_view /marker_image
+
 
 This allows you to observe the camera output with the detected markers and their corresponding annotations in real time.
 
-Repository Structure
-ros2_ws/
-└── src/
+  Repository Structure
+
+    ros2_ws/
+    └── src/
     ├── erl1/
     │   ├── launch/
     │   ├── models/
