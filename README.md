@@ -30,7 +30,10 @@ Mission status messages published on /treasure_hunt/status.
 Demonstration Videos
 Gazebo Simulation
 
-https://github.com/user-attachments/assets/476deba2-3035-44a8-9887-46b1a6707cdb
+
+
+https://github.com/user-attachments/assets/1ab3df09-9f87-42d4-8ce0-e34db408984e
+
 
 Video: PLACEHOLDER_GAZEBO_VIDEO
 
