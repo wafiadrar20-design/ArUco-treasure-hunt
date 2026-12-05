@@ -1,6 +1,8 @@
 # Autonomous ArUco Treasure Hunt (ROS 2 Jazzy)
 
 ## Team Members
+Hani Bouhraoua -> 8314923
+Richard
 * **Amri Abdelouafi** — `7708121`
 * **Mohamed Ahmed Mohamed Tawakol** — `7952397`
 
