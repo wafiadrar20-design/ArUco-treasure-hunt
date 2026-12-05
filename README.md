@@ -207,11 +207,10 @@ Terminal 2 — Run the ArUco Treasure Hunt controller:
     cd ~/ros2_ws
     source /opt/ros/jazzy/setup.bash
     source install/setup.bash
-
-ros2 run erl1_aruco_treasure_hunt treasure_hunt --ros-args \
-
-    -p image_topic:=/camera/image \
-    -p camera_info_topic:=/camera/camera_info
+    
+    ros2 run erl1_aruco_treasure_hunt treasure_hunt --ros-args \
+       -p image_topic:=/camera/image \
+       -p camera_info_topic:=/camera/camera_info
 
 Note: The Gazebo launch configuration bridges the camera image to /camera/image, overriding the controller's default /camera/image_raw.
 
@@ -223,8 +222,7 @@ Ensure your laptop is connected to the laboratory Wi-Fi network and configured t
     unset ROS_LOCALHOST_ONLY
     cd ~/Desktop/erl1
     source install/setup.bash
-
-ros2 run erl1 treasure_hunt.py
+    ros2 run erl1 treasure_hunt.py
 
 ### 5. Display the Detected Markers
 
