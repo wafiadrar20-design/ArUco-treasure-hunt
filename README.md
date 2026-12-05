@@ -13,6 +13,7 @@ Team Members
 
 ROS Distribution: ROS 2 Jazzy
 Platforms: Gazebo Simulation & Physical Husarion ROSbot 3
+
 ----------------------------------------------------------------------------------
 Project Overview:
 ----------------------------------------------------------------------------------
@@ -22,6 +23,7 @@ Project Overview:
   The robot explores an environment containing four ArUco markers, detects markers from the DICT_ARUCO_ORIGINAL dictionary (IDs 1 through 4), and approaches them using Image-Based Visual Servoing (IBVS).
 
   After reaching a marker, the robot executes the corresponding navigation instruction using closed-loop odometry-based rotation. The mission continues until the robot reaches Marker 4, which represents the final treasure location.
+
 ----------------------------------------------------------------------------------
 The system provides:
 ----------------------------------------------------------------------------------
@@ -36,6 +38,7 @@ The system provides:
 
 
 Demonstration Videos
+
 ----------------------------------------------------------------------------------
 Gazebo Simulation
 ----------------------------------------------------------------------------------
@@ -52,11 +55,11 @@ Physical Husarion ROSbot 3
 https://github.com/user-attachments/assets/ffdce26a-7b45-43e8-9ff0-a73852f31619
 
 ----------------------------------------------------------------------------------
-
 System Architecture
 ----------------------------------------------------------------------------------
 
 The TreasureHuntNode (treasure_hunt_node.py) is organized into four main functional modules:
+
 
 ----------------------------------------------------------------------------------
 1. ArUco Perception & Camera Processing
@@ -149,18 +152,18 @@ After reaching a marker, the robot uses odometry to execute the required rotatio
 The node subscribes to the odometry topic (odom_topic) and extracts the robot's current yaw angle from its orientation quaternion:
 
 
-    $$\psi = \operatorname{atan2}\left(2(wz+xy),\ 1-2(y^2+z^2)\right)$$
+   $$\psi = \operatorname{atan2}\left(2(wz+xy),\ 1-2(y^2+z^2)\right)$$
 
 
 The desired heading is calculated by adding the required rotation to the current yaw:
 
-    $$\psi_{\mathrm{target}} = \psi + \Delta\psi$$
+   $$\psi_{\mathrm{target}} = \psi + \Delta\psi$$
 
 
 The angular error is normalized to the interval $[-\pi, \pi]$:
 
 
-     $$e_\psi = \operatorname{atan2}\left(\sin(\psi_{\mathrm{target}}-\psi),\ \cos(\psi_{\mathrm{target}}-\psi)\right)$$
+   $$e_\psi = \operatorname{atan2}\left(\sin(\psi_{\mathrm{target}}-\psi),\ \cos(\psi_{\mathrm{target}}-\psi)\right)$$
 
 
 The controller calculates the angular velocity proportionally:
@@ -203,7 +206,7 @@ When the robot reaches a marker, its ID determines the next action:
 
 Marker ID	Navigation Instruction	Rotation
        
-    1	Turn right	−90°
+    1Turn right	−90°
     2	Rotate 180 degrees	180°
     3	Turn left	+90°
     4	Treasure found — stop	0°
