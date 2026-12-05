@@ -144,16 +144,14 @@ APPROACH: The robot moves forward while continuously correcting its heading unti
 The robot stops when the marker is sufficiently close to the desired size.
 
 ----------------------------------------------------------------------------------
-3. Closed-Loop Odometry Rotation
+3 Closed-Loop Odometry Rotation
 ----------------------------------------------------------------------------------
 
 After reaching a marker, the robot uses odometry to execute the required rotation.
 
 The node subscribes to the odometry topic (odom_topic) and extracts the robot's current yaw angle from its orientation quaternion:
 
-
    $$\psi = \operatorname{atan2}\left(2(wz+xy),\ 1-2(y^2+z^2)\right)$$
-
 
 The desired heading is calculated by adding the required rotation to the current yaw:
 
@@ -161,10 +159,8 @@ The desired heading is calculated by adding the required rotation to the current
 
 
 The angular error is normalized to the interval $[-\pi, \pi]$:
-
-
+   
    $$e_\psi = \operatorname{atan2}\left(\sin(\psi_{\mathrm{target}}-\psi),\ \cos(\psi_{\mathrm{target}}-\psi)\right)$$
-
 
 The controller calculates the angular velocity proportionally:
 
@@ -185,7 +181,7 @@ Once the heading error is within the allowed tolerance, the robot stops and retu
 
 
 ----------------------------------------------------------------------------------
-4. Treasure Hunt State Machine
+4 Treasure Hunt State Machine
 ----------------------------------------------------------------------------------
 
 The mission is controlled by a finite state machine (FSM).
@@ -206,7 +202,7 @@ When the robot reaches a marker, its ID determines the next action:
 
 Marker ID	Navigation Instruction	Rotation
        
-    1Turn right	−90°
+    1-Turn right −90°
     2	Rotate 180 degrees	180°
     3	Turn left	+90°
     4	Treasure found — stop	0°
@@ -224,7 +220,7 @@ Moving from simulation to a physical robot requires attention to differences in 
 The following points are important when adapting the controller to the physical platform.
 
 ----------------------------------------------------------------------------------
-1. Camera Intrinsics and Target Scaling
+1 Camera Intrinsics and Target Scaling
 ----------------------------------------------------------------------------------
 
 Different cameras may have different focal lengths.
@@ -242,7 +238,7 @@ The target size is calculated as:
 This helps maintain a more consistent stopping distance when using cameras with different focal lengths.
 
 ----------------------------------------------------------------------------------
-2. Motor Response and Velocity Limits
+2 Motor Response and Velocity Limits
 ----------------------------------------------------------------------------------
 
 The physical ROSbot may respond differently from the simulated robot because of motor characteristics, wheel-ground friction, and mechanical constraints.
@@ -257,7 +253,7 @@ Linear and angular control gains.
 These parameters should be tuned for the physical platform to avoid stalling, overshooting, or unstable movement.
 
 ----------------------------------------------------------------------------------
-3. Camera Image and Marker Detection
+3 Camera Image and Marker Detection
 ----------------------------------------------------------------------------------
 
 Camera resolution, lighting conditions, image noise, and marker visibility can affect detection accuracy.
@@ -270,7 +266,7 @@ marker_size_tolerance_px: 10.0
 These values determine when the marker is considered sufficiently centered and when the robot is considered close enough to it.
 
 ----------------------------------------------------------------------------------
-4. ROS 2 Topics and Communication
+4 ROS 2 Topics and Communication
 ----------------------------------------------------------------------------------
 
 The controller uses configurable topic names for camera images, camera information, odometry, and velocity commands.
@@ -336,24 +332,20 @@ First, launch the Gazebo assignment environment.
 
 Make sure the Gazebo model path is configured:
 
-    bash
     export GZ_SIM_RESOURCE_PATH="$HOME/ros2_ws/src/erl1/models:$HOME/ros2_ws/src/erl1"
 
 Launch the assignment world:
 
-    bash
     ros2 launch erl1 spawn_assignment.launch.py
 
 In a second terminal, source the workspace:
 
-    bash
     cd ~/ros2_ws
     source /opt/ros/jazzy/setup.bash
     source install/setup.bash
 
 Run the ArUco Treasure Hunt controller:
 
-    bash
     ros2 run erl1_aruco_treasure_hunt treasure_hunt --ros-args \
        -p image_topic:=/camera/image \
        -p camera_info_topic:=/camera/camera_info
@@ -368,7 +360,8 @@ Therefore, the image topic is overridden from the controller's default
 
 4. Launch the Application on the Physical Husarion ROSbot 3
 
-Before running the application, make sure your laptop is connected to the laboratory Wi-Fi network and that the ROS 2 environment is configured to communicate with rosbot_3.
+   Before running the application, make sure your laptop is connected to the laboratory Wi-Fi network and that the ROS 2 environment is configured to communicate with rosbot_3.
+   
 
 Set the appropriate ROS domain and prepare the workspace by executing the following commands:
 
@@ -383,7 +376,7 @@ Once the environment is ready, start the treasure-hunting application using:
 
 5. Display the Detected Markers
 
-To monitor the marker detection results, open another terminal window. If you are working with the physical ROSbot, ensure that the ROS domain is set to 13.
+    To monitor the marker detection results, open another terminal window. If you are working with the physical ROSbot, ensure that the ROS domain is set to 13.
 
 Launch the ROS 2 image viewer with the following command to display the annotated camera feed:
 
@@ -393,7 +386,9 @@ Launch the ROS 2 image viewer with the following command to display the annotate
 
 This allows you to observe the camera output with the detected markers and their corresponding annotations in real time.
 
-  Repository Structure
+----------------------------------------------------------------------------------
+ Repository Structure
+----------------------------------------------------------------------------------
 
     ros2_ws/
     └── src/
