@@ -195,7 +195,8 @@ The controller exposes configurable parameters that can be adjusted without modi
     colcon build --symlink-install
     source install/setup.bash
 
-3. Run in Gazebo Simulation
+### 3. Run in Gazebo Simulation
+
 Terminal 1 — Launch the Gazebo assignment environment:
 
        export GZ_SIM_RESOURCE_PATH="$HOME/ros2_ws/src/erl1/models:$HOME/ros2_ws/src/erl1"
@@ -213,7 +214,9 @@ ros2 run erl1_aruco_treasure_hunt treasure_hunt --ros-args \
     -p camera_info_topic:=/camera/camera_info
 
 Note: The Gazebo launch configuration bridges the camera image to /camera/image, overriding the controller's default /camera/image_raw.
-4. Run on Physical Husarion ROSbot 3
+
+### 4. Run on Physical Husarion ROSbot 3
+
 Ensure your laptop is connected to the laboratory Wi-Fi network and configured to communicate with rosbot_3:
 
     export ROS_DOMAIN_ID=13
@@ -223,12 +226,13 @@ Ensure your laptop is connected to the laboratory Wi-Fi network and configured t
 
 ros2 run erl1 treasure_hunt.py
 
-5. Display the Detected Markers
+### 5. Display the Detected Markers
+
 Open a new terminal window (set export ROS_DOMAIN_ID=13 if using the physical ROSbot) and launch rqt_image_view:
 
        ros2 run rqt_image_view rqt_image_view /marker_image
 
-Repository Structure
+### Repository Structure
 
     ros2_ws/
     └── src/
