@@ -151,7 +151,7 @@ After reaching a marker, the robot uses odometry to execute the required rotatio
 
 The node subscribes to the odometry topic (odom_topic) and extracts the robot's current yaw angle from its orientation quaternion:
 
-   $$\psi = \operatorname{atan2}\left(2(wz+xy),\ 1-2(y^2+z^2)\right)$$
+   $$\psi = \mathrm{atan2}\left(2(wz+xy),\ 1-2(y^2+z^2)\right)$$
 
 The desired heading is calculated by adding the required rotation to the current yaw:
 
@@ -160,7 +160,7 @@ The desired heading is calculated by adding the required rotation to the current
 
 The angular error is normalized to the interval $[-\pi, \pi]$:
    
-   $$e_\psi = \operatorname{atan2}\left(\sin(\psi_{\mathrm{target}}-\psi),\ \cos(\psi_{\mathrm{target}}-\psi)\right)$$
+   $$e_\psi = \mathrm{atan2}\left(\sin(\psi_{\mathrm{target}}-\psi),\ \cos(\psi_{\mathrm{target}}-\psi)\right)$$
 
 The controller calculates the angular velocity proportionally:
 
