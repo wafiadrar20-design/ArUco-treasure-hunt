@@ -1,10 +1,8 @@
 # Autonomous ArUco Treasure Hunt (ROS 2 Jazzy)
 
 ## Team Members
-* **Amri Abdelouafi** — `7708121`
-* **Mohamed Ahmed Mohamed Tawakol** — `7952397`
-
-
+   * **Amri Abdelouafi** — `7708121`
+   * **Mohamed Ahmed Mohamed Tawakol** — `7952397`
 
 * **Course:** Experimental Robotics Laboratory (`erl1`)
 * **Program:** M.Sc. in Robotics Engineering
