@@ -1,39 +1,44 @@
 Autonomous ArUco Treasure Hunt (ROS 2 Jazzy)
-
+----------------------------------------------------------------------------------
 Team Members
+----------------------------------------------------------------------------------
 
   * Amri Abdelouafi — 7708121
 
   * Mohamed Ahmed Mohamed Tawakol — 7952397
 
-Course: Experimental Robotics Laboratory (erl1)
-Program: M.Sc. in Robotics Engineering
-University: University of Genoa (UniGe)
+-Course: Experimental Robotics Laboratory (erl1)
+-Program: M.Sc. in Robotics Engineering
+-University: University of Genoa (UniGe)
 
 ROS Distribution: ROS 2 Jazzy
 Platforms: Gazebo Simulation & Physical Husarion ROSbot 3
-
+----------------------------------------------------------------------------------
 Project Overview:
+----------------------------------------------------------------------------------
 
- An autonomous mobile robot navigation and visual-servoing system implemented in ROS 2 Jazzy, using rclpy, OpenCV, and cv_bridge.
+  An autonomous mobile robot navigation and visual-servoing system implemented in ROS 2 Jazzy, using rclpy, OpenCV, and cv_bridge.
 
-The robot explores an environment containing four ArUco markers, detects markers from the DICT_ARUCO_ORIGINAL dictionary (IDs 1 through 4), and approaches them using Image-Based Visual Servoing (IBVS).
+  The robot explores an environment containing four ArUco markers, detects markers from the DICT_ARUCO_ORIGINAL dictionary (IDs 1 through 4), and approaches them using Image-Based Visual Servoing (IBVS).
 
-After reaching a marker, the robot executes the corresponding navigation instruction using closed-loop odometry-based rotation. The mission continues until the robot reaches Marker 4, which represents the final treasure location.
-
+  After reaching a marker, the robot executes the corresponding navigation instruction using closed-loop odometry-based rotation. The mission continues until the robot reaches Marker 4, which represents the final treasure location.
+----------------------------------------------------------------------------------
 The system provides:
+----------------------------------------------------------------------------------
 
-Real-time ArUco marker detection.
-Marker selection based on apparent pixel size.
-Image-based horizontal alignment.
-Distance control based on apparent marker size.
-Odometry-based closed-loop rotation.
-Annotated camera images published on /marker_image.
-Mission status messages published on /treasure_hunt/status.
+-Real-time ArUco marker detection.
+-Marker selection based on apparent pixel size.
+-Image-based horizontal alignment.
+-Distance control based on apparent marker size.
+-Odometry-based closed-loop rotation.
+-Annotated camera images published on /marker_image.
+-Mission status messages published on /treasure_hunt/status.
 
 
 Demonstration Videos
+----------------------------------------------------------------------------------
 Gazebo Simulation
+----------------------------------------------------------------------------------
 
 
 
@@ -46,14 +51,18 @@ Physical Husarion ROSbot 3
 
 https://github.com/user-attachments/assets/ffdce26a-7b45-43e8-9ff0-a73852f31619
 
+----------------------------------------------------------------------------------
 
 System Architecture
+----------------------------------------------------------------------------------
 
 The TreasureHuntNode (treasure_hunt_node.py) is organized into four main functional modules:
 
+----------------------------------------------------------------------------------
 1. ArUco Perception & Camera Processing
+----------------------------------------------------------------------------------
 
-The perception module receives camera images and camera intrinsic parameters through ROS 2 subscriptions.
+  The perception module receives camera images and camera intrinsic parameters through ROS 2 subscriptions.
 
 Subscribes to the camera image topic (image_topic).
 Subscribes to camera intrinsic parameters (camera_info_topic).
@@ -64,9 +73,9 @@ Extracts the ID and four corner coordinates of each detected marker.
 
 For every detected marker, the system calculates:
 
-The horizontal pixel coordinate of its center, $u$.
-The vertical pixel coordinate of its center, $v$.
-Its average apparent side length, $s$, in pixels.
+°The horizontal pixel coordinate of its center, $u$.
+°The vertical pixel coordinate of its center, $v$.
+°Its average apparent side length, $s$, in pixels.
 
 The average side length is calculated from the four detected edges:
 
@@ -84,26 +93,28 @@ Detected markers can be annotated with green outlines and their corresponding ID
 
     /marker_image
 
+----------------------------------------------------------------------------------
 2. Image-Based Visual Servoing (IBVS)
+----------------------------------------------------------------------------------
 
-The robot uses the detected marker position and apparent size to control its linear and angular velocities.
+  The robot uses the detected marker position and apparent size to control its linear and angular velocities.
 
 The system selects the largest visible, unvisited marker among IDs 1, 2, 3, and 4. A larger apparent marker is generally closer to the camera.
 
 Two errors are calculated:
 
-Horizontal centering error:
+a-Horizontal centering error:
 
-    $$e_u = u - u_c$$
+   $$e_u = u - u_c$$
 
 where:
 
   $u$ is the detected marker center.
   $u_c$ is the image center.
 
-Marker size error:
+b-Marker size error:
 
-    $$e_s = s_d - s$$
+   $$e_s = s_d - s$$
 
 where:
 
@@ -114,11 +125,11 @@ The proportional control laws are:
 
 Linear velocity:
 
-    $$v = k_v \cdot e_s$$
+   $$v = k_v \cdot e_s$$
 
 Angular velocity:
 
-    $$\omega = -k_\omega \cdot e_u$$
+   $$\omega = -k_\omega \cdot e_u$$
 
 The controller applies velocity limits to prevent excessive robot motion.
 
@@ -129,8 +140,9 @@ APPROACH: The robot moves forward while continuously correcting its heading unti
 
 The robot stops when the marker is sufficiently close to the desired size.
 
-
+----------------------------------------------------------------------------------
 3. Closed-Loop Odometry Rotation
+----------------------------------------------------------------------------------
 
 After reaching a marker, the robot uses odometry to execute the required rotation.
 
@@ -154,7 +166,7 @@ The angular error is normalized to the interval $[-\pi, \pi]$:
 The controller calculates the angular velocity proportionally:
 
    
-    $$\omega = k_{\mathrm{yaw}} \cdot e_\psi$$
+   $$\omega = k_{\mathrm{yaw}} \cdot e_\psi$$
 
 
 The angular velocity is limited by the configured maximum angular speed.
@@ -163,13 +175,15 @@ The angular velocity is limited by the configured maximum angular speed.
 A timer executes the control loop at 20 Hz. The robot continues rotating until:
 
   
-    $$|e_\psi| \leq \psi_{\mathrm{tolerance}}$$
+   $$|e_\psi| \leq \psi_{\mathrm{tolerance}}$$
 
 
 Once the heading error is within the allowed tolerance, the robot stops and returns to the marker-search state.
 
 
+----------------------------------------------------------------------------------
 4. Treasure Hunt State Machine
+----------------------------------------------------------------------------------
 
 The mission is controlled by a finite state machine (FSM).
 
@@ -206,7 +220,9 @@ Moving from simulation to a physical robot requires attention to differences in 
 
 The following points are important when adapting the controller to the physical platform.
 
+----------------------------------------------------------------------------------
 1. Camera Intrinsics and Target Scaling
+----------------------------------------------------------------------------------
 
 Different cameras may have different focal lengths.
 
@@ -218,11 +234,13 @@ This is controlled by:
 
 The target size is calculated as:
 
-    $$s_d = s_{d,\mathrm{sim}} \cdot \frac{f_x}{f_{\mathrm{sim}}}$$
+   $$s_d = s_{d,\mathrm{sim}} \cdot \frac{f_x}{f_{\mathrm{sim}}}$$
 
 This helps maintain a more consistent stopping distance when using cameras with different focal lengths.
 
+----------------------------------------------------------------------------------
 2. Motor Response and Velocity Limits
+----------------------------------------------------------------------------------
 
 The physical ROSbot may respond differently from the simulated robot because of motor characteristics, wheel-ground friction, and mechanical constraints.
 
@@ -235,7 +253,9 @@ Linear and angular control gains.
 
 These parameters should be tuned for the physical platform to avoid stalling, overshooting, or unstable movement.
 
+----------------------------------------------------------------------------------
 3. Camera Image and Marker Detection
+----------------------------------------------------------------------------------
 
 Camera resolution, lighting conditions, image noise, and marker visibility can affect detection accuracy.
 
@@ -246,7 +266,9 @@ marker_size_tolerance_px: 10.0
 
 These values determine when the marker is considered sufficiently centered and when the robot is considered close enough to it.
 
+----------------------------------------------------------------------------------
 4. ROS 2 Topics and Communication
+----------------------------------------------------------------------------------
 
 The controller uses configurable topic names for camera images, camera information, odometry, and velocity commands.
 
@@ -254,13 +276,13 @@ The topic names must match the topics provided by the simulation or physical ROS
 
 The default configuration used by the controller is:
 
-Data	Default Topic
-Camera Image	/camera/image_raw
-Camera Information	/camera/camera_info
-Odometry	/odom
-Velocity Commands	/cmd_vel
-Annotated Image	/marker_image
-Mission Status	/treasure_hunt/status
+    Data	Default Topic
+    Camera Image	/camera/image_raw
+    Camera Information	/camera/camera_info
+    Odometry	/odom
+    Velocity Commands	/cmd_vel
+    Annotated Image	/marker_image
+    Mission Status	/treasure_hunt/status
 
 For the physical robot, these names may need to be changed to match its actual ROS 2 topic configuration.
 
@@ -285,7 +307,9 @@ turn_timeout_sec	12 s	Maximum rotation duration
 forward_search_when_lost	true	Allows slow forward movement during search
 annotate_all_detections	true	Draws outlines and IDs on detected markers
 
+----------------------------------------------------------------------------------
 How to Run
+----------------------------------------------------------------------------------
 
 1. Clone the Repository
 
@@ -303,7 +327,7 @@ Make sure the ROS 2 package is located inside the workspace source directory.
        colcon build --symlink-install
        source install/setup.bash
 
-4. Run in Gazebo Simulation
+3. Run in Gazebo Simulation
 
 First, launch the Gazebo assignment environment.
 
@@ -339,7 +363,7 @@ Therefore, the image topic is overridden from the controller's default
 
     /camera/image_raw.
 
-3. Launch the Application on the Physical Husarion ROSbot 3
+4. Launch the Application on the Physical Husarion ROSbot 3
 
 Before running the application, make sure your laptop is connected to the laboratory Wi-Fi network and that the ROS 2 environment is configured to communicate with rosbot_3.
 
@@ -354,7 +378,7 @@ Once the environment is ready, start the treasure-hunting application using:
 
     ros2 run erl1 treasure_hunt.py
 
-4. Display the Detected Markers
+5. Display the Detected Markers
 
 To monitor the marker detection results, open another terminal window. If you are working with the physical ROSbot, ensure that the ROS domain is set to 13.
 
