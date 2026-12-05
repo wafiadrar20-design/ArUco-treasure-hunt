@@ -5,7 +5,7 @@
 * **Mohamed Ahmed Mohamed Tawakol** — `7952397`
 
 **Course:** Experimental Robotics Laboratory (`erl1`)
-* **Program:** M.Sc. in Robotics Engineering
+- **Program:** M.Sc. in Robotics Engineering
 * **University:** University of Genoa (UniGe)
 * **ROS Distribution:** ROS 2 Jazzy
 * **Platforms:** Gazebo Simulation & Physical Husarion ROSbot 3
